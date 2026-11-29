@@ -1,13 +1,20 @@
 #!/bin/bash
+
 set -e
 
-# Prevent Git Bash from converting Linux paths
+
 export MSYS_NO_PATHCONV=1
 
 echo "Checking required secrets..."
 
-podman secret inspect db_password >/dev/null
-podman secret inspect jwt_secret >/dev/null
+for secret in db_password jwt_secret; do
+  if ! podman secret inspect "$secret" >/dev/null 2>&1; then
+    echo "Missing secret: $secret"
+    echo "Create it using:"
+    echo "  echo -n 'YOUR_VALUE' | podman secret create $secret -"
+    exit 1
+  fi
+done
 
 echo "Creating network and volume if needed..."
 
@@ -39,14 +46,23 @@ podman run -d \
 
 echo "Waiting for database..."
 
+DB_READY=false
+
 for attempt in {1..30}; do
   if podman exec trackflow-db pg_isready -U trackflow -d trackflow >/dev/null 2>&1; then
+    DB_READY=true
     break
   fi
   sleep 2
 done
 
-podman exec trackflow-db pg_isready -U trackflow -d trackflow
+if [ "$DB_READY" != true ]; then
+  echo "Database failed to start!"
+  podman logs trackflow-db
+  exit 1
+fi
+
+echo "Database is ready!"
 
 echo "Starting backend..."
 
@@ -68,5 +84,31 @@ podman run -d \
   -p 127.0.0.1:5173:80 \
   docker.io/rawanashraf/trackflow-frontend:v1
 
+echo "Checking frontend..."
+
+FRONTEND_READY=false
+
+for attempt in {1..15}; do
+  if curl -fsS http://localhost:5173/ >/dev/null 2>&1; then
+    FRONTEND_READY=true
+    break
+  fi
+  sleep 2
+done
+
+if [ "$FRONTEND_READY" != true ]; then
+  echo "Frontend failed to respond!"
+  podman logs trackflow-frontend
+  exit 1
+fi
+
+echo "Frontend is responding!"
+
+echo
 echo "Deployment completed successfully!"
 echo "Frontend: http://localhost:5173"
+echo "Backend:  http://localhost:4000"
+
+echo
+echo "Running TrackFlow containers:"
+podman ps --filter name=trackflow
