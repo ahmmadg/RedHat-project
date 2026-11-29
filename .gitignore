@@ -4,3 +4,4 @@ backend/.env
 
 # Local logs
 *.log
+node_modules/
