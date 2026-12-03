@@ -6,10 +6,9 @@ podman images
 podman network create trackflow-net
 podman volume create pgdata
 
-$env:DBPASS='TrackFlow123'
-$env:JWT='MyJwtSecret456'
-podman secret create --env db_password DBPASS
-podman secret create --env jwt_secret JWT
+printf 'TrackFlow123' | podman secret create db_password -
+printf 'MyJwtSecret456' | podman secret create jwt_secret -
+podman secret ls
 
 podman run -d --name trackflow-db --network trackflow-net -v pgdata:/var/lib/postgresql/data --secret db_password -e POSTGRES_PASSWORD_FILE=/run/secrets/db_password trackflow-database
 
@@ -18,4 +17,4 @@ podman run -d --name trackflow-backend --network trackflow-net -p 4000:4000 --se
 podman run -d --name trackflow-frontend --network trackflow-net -p 5173:80 trackflow-frontend
 
 podman ps
-curl.exe http://localhost:5173/api/health
+curl http://localhost:5173/api/health
