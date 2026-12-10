@@ -1,0 +1,18 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: trackflow-frontend
+  labels:
+    app: trackflow-frontend
+    app.kubernetes.io/part-of: trackflow
+spec:
+  to:
+    kind: Service
+    name: trackflow-frontend
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
