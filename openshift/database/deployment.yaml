@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trackflow-db
+  labels:
+    app: trackflow-db
+    app.kubernetes.io/part-of: trackflow
+spec:
+  replicas: 1
+  strategy:
+    # Required for ReadWriteOnce PVC so old pod releases volume before new pod attaches it
+    type: Recreate
+  selector:
+    matchLabels:
+      app: trackflow-db
+  template:
+    metadata:
+      labels:
+        app: trackflow-db
+        app.kubernetes.io/part-of: trackflow
+    spec:
+      containers:
+        - name: trackflow-db
+          image: docker.io/rawanashraf/trackflow-database:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: postgres
+              containerPort: 5432
+              protocol: TCP
+          env:
+            - name: POSTGRES_USER
+              value: "trackflow"
+            - name: POSTGRES_DB
+              value: "trackflow"
+            # Subdirectory avoids lost+found / root-owned mount root errors under OpenShift SCC
+            - name: PGDATA
+              value: "/var/lib/postgresql/data/pgdata"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: db_password
+          volumeMounts:
+            - name: pgdata
+              mountPath: /var/lib/postgresql/data
+          readinessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - trackflow
+                - -d
+                - trackflow
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 6
+          livenessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - trackflow
+                - -d
+                - trackflow
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: pgdata
+          persistentVolumeClaim:
+            claimName: trackflow-pgdata
