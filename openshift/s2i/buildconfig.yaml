@@ -13,8 +13,8 @@ spec:
     type: Git
     git:
       uri: https://github.com/ahmmadg/RedHat-project.git
-      # Change to "Mostafa" if testing S2I before merging into main
-      ref: main
+      # Currently pointing to Mostafa for testing; switch to "main" before final merge
+      ref: Mostafa
     contextDir: backend
   strategy:
     type: Source
@@ -23,7 +23,7 @@ spec:
         kind: ImageStreamTag
         namespace: openshift
         # Verify available tags on your cluster via: oc get is nodejs -n openshift
-        name: nodejs:20-ubi9
+        name: nodejs:22-ubi9
       env:
         # Install devDependencies (`prisma` CLI) during S2I assemble so postinstall runs `prisma generate`
         - name: NPM_CONFIG_PRODUCTION
