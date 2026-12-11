@@ -13,8 +13,7 @@ spec:
     type: Git
     git:
       uri: https://github.com/ahmmadg/RedHat-project.git
-      # Currently pointing to Mostafa for testing; switch to "main" before final merge
-      ref: Mostafa
+      ref: main
     contextDir: backend
   strategy:
     type: Source
