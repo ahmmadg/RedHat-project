@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
+    "postinstall": "node -e \"if (require('fs').existsSync('node_modules/.bin/prisma')) require('child_process').execSync('npx prisma generate', { stdio: 'inherit' })\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
