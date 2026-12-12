@@ -6,3 +6,6 @@ backend/.env
 # Local logs
 *.log
 node_modules/
+
+# OpenShift CLI
+openshift/oc.exe
