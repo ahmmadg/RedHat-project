@@ -1,0 +1,11 @@
+secrets/
+openshift/**/secret.yaml
+# Local environment files
+backend/.env
+
+# Local logs
+*.log
+node_modules/
+
+# OpenShift CLI
+openshift/oc.exe

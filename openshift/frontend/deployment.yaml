@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trackflow-frontend
+  labels:
+    app: trackflow-frontend
+    app.kubernetes.io/part-of: trackflow
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: trackflow-frontend
+  template:
+    metadata:
+      labels:
+        app: trackflow-frontend
+        app.kubernetes.io/part-of: trackflow
+    spec:
+      containers:
+        - name: trackflow-frontend
+          # Built from frontend/Containerfile (nginxinc/nginx-unprivileged on port 8080)
+          image: docker.io/rawanashraf/trackflow-frontend:v2
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL

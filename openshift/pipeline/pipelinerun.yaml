@@ -1,0 +1,9 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: trackflow-pipeline-run-
+spec:
+  pipelineRef:
+    name: trackflow-pipeline
+  taskRunTemplate:
+    serviceAccountName: pipeline
