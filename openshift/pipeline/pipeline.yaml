@@ -1,0 +1,33 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: trigger-s2i-build
+spec:
+  steps:
+    - name: start-and-wait
+      image: registry.redhat.io/openshift4/ose-cli:latest
+      script: |
+        #!/bin/sh
+        set -eu
+
+        echo "Starting TrackFlow backend S2I build..."
+
+        oc start-build trackflow-backend-s2i \
+          --follow \
+          --wait
+
+        echo "Checking generated image..."
+        oc get istag trackflow-backend-s2i:latest
+
+        echo "S2I build completed successfully."
+
+---
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: trackflow-pipeline
+spec:
+  tasks:
+    - name: backend-s2i
+      taskRef:
+        name: trigger-s2i-build
